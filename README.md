@@ -129,4 +129,4 @@ Everything lives in one file, [`SKILL.md`](SKILL.md). Edit it to change the colo
 
 ## License
 
-No license file yet, so all rights are reserved by default. Open an issue if you want to reuse it.
+[MIT](LICENSE)
