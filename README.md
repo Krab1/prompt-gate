@@ -1,15 +1,132 @@
 # prompt-gate
 
-A Claude Code skill that structures a prompt before any work starts, then routes and runs it in milestones.
+A [Claude Code](https://claude.com/claude-code) skill that makes sure every non-trivial prompt is **structured, confirmed and routed** before any work starts, then runs the work as a **project manager that only delegates**, in small sprints and milestones.
 
-1. **Prompt Gate**: turns a vague request into a short color-coded brief (goal, needs-you, assumptions) for approval.
-2. **Prompt Manager**: picks model, skill and agent; asks you when several fit; optional draft-off for visual design.
-3. **Senior Project Manager**: delegates every task to specific agents in small sprints, stops at milestones with a test report, keeps its own context small.
+> Vague prompt in → clear brief → right model/skill/agent → sprint-by-sprint delegated execution → milestone reports you can verify.
+
+## Why
+
+Short prompts usually lack role, constraints, context and a definition of done. The agent guesses, and you find out after the work is done. `prompt-gate` moves the guessing to the front: you see every assumption first, in a few lines, and fix it with one reply.
+
+## How it works
+
+Three phases, always in this order.
+
+### 1. Prompt Gate: structure the prompt
+The request is parsed into **Role, Goal, Context, Constraints, Output, Done-when, Assumptions** and shown as one short color-coded block. Only what can't be inferred is asked, each with a suggested default.
+
+```
+🔵 GOAL      Add retry logic to upload service
+🔴 1 LIMIT   Retry limit?  [3] / 5 / 10 / other
+🟡 2 ASSUME  Language: Go (matches repo)
+🟡 3 ASSUME  Backoff: exponential, no jitter
+🟣 SCAN      Look in the project folder for examples, or start from scratch?  [scratch] / scan
+🟢 TOPICS    Role: Go engineer · Output: code + 1 test · Done: tests pass
+→ Go / edit # / skip
+```
+
+Reply `edit 3: use jitter` or just `go`.
+
+| Marker | Meaning | Your action |
+|---|---|---|
+| 🔵 | Goal | Confirm |
+| 🔴 | Needs you (info missing, max 3) | Pick or answer |
+| 🟡 | Assumption Claude made | Review, override |
+| 🟢 | Clear / inferred | Skim |
+| 🟠 | Choice between several valid options | Pick |
+| 🟣 | Optional extra | Opt in or ignore |
+| 🧪 | Test results | Read |
+
+If emoji don't render, text tags are used instead: `[GOAL] [NEEDS] [ASSUME] [OK] [PICK] [OPT] [TESTS]`.
+
+### 2. Prompt Manager: route the task
+After you confirm, Claude acts as **Prompt Manager** and decides *who* does the work, without doing it:
+
+- **Model:** haiku for mechanical work, sonnet for normal builds, opus for planning, review, security and ambiguous or multi-file work.
+- **Skill / agent:** chosen from what is actually installed. If several fit, you get a short pick list (max 3) with one line per option and a ★ recommendation. It never silently picks between near-equal options.
+- **Visual design:** the skill mentions an optional *draft-off*: the same trimmed prompt goes to each candidate skill for a small draft, and you pick the winner. It notes the extra token cost and lets you decide.
+- **Nothing fits?** A `GET MORE` suggestion offers skills or plugins you don't have (see [Suggested sources](#suggested-sources)). Nothing is installed without your explicit yes.
+- The result is the **Finalized Prompt** (role, goal, context, constraints, output, done-when, confirmed assumptions, route).
+
+### 3. Senior Project Manager: delegate in sprints
+The PM **never builds, edits, tests or designs anything itself**. It splits the Finalized Prompt into task cards and starts a specific agent + skill for each.
+
+```
+Project → Milestones (2–5) → Sprints (2–4 cards) → Task cards (1 agent each)
+```
+
+- **Task cards** are self-contained prompts: agent, skill, model, goal, minimal context, constraints, output, done-when, dependencies.
+- **Sprints** run small chunks, usually Architect → Developer → Tester → Reviewer. At most **2 agents in parallel**, only when their files don't overlap.
+- **Can't split cleanly?** The PM stops and asks you with options instead of guessing architecture.
+- **Milestones** are things you can run, read or test but that aren't the final product. In the default *Milestones* mode the PM stops and reports; in *Final only* mode it keeps iterating and only blockers stop it.
+
+Milestone report:
+
+```
+MILESTONE 2/4  API works with test data
+🟢 DONE      Endpoints /upload, /status · retry logic
+🧪 TESTS     14 pass · 1 fail (upload timeout) · not tested: auth
+🟡 DECISIONS Backoff exponential, cap 30s
+🟠 LEFT      Auth, UI, deploy config (~3 sprints)
+VERIFY       Run: <command> · Expect: <result>
+🔴 NEEDS YOU Approve to start milestone 3?
+→ Approve / change # / pause / switch to Final-only
+```
+
+## Context management
+
+The manager's context is kept flat on purpose:
+
+- Agents get only their card and the files they need, and return short results. Raw output goes to files, referenced by path.
+- A rolling `sprint-state.md` in the project folder is the source of truth (goal, milestones, decisions, open issues). It is deleted when the project is done.
+- Default is a **fresh agent per card**. An agent is reused only when a card directly builds on its previous one in the same sprint. All agents are closed at sprint end.
+- **Once per milestone**, after you approve the report, the PM updates the state file and gives you a ready command to run, because a skill can't run `/compact` itself:
+
+```
+/compact keep: goal, route, sprint-state.md path, next milestone plan; drop: agent outputs, old sprint details
+```
 
 ## Install
 
-```
-git clone <this repo> ~/.claude/skills/prompt-gate
+Clone into your Claude Code skills folder:
+
+```bash
+git clone https://github.com/Krab1/prompt-gate ~/.claude/skills/prompt-gate
 ```
 
-Restart the session so the skill list refreshes. Say "skip prompt check" to bypass it for a session.
+On Windows PowerShell:
+
+```powershell
+git clone https://github.com/Krab1/prompt-gate "$env:USERPROFILE\.claude\skills\prompt-gate"
+```
+
+Start a new session so the skill list refreshes. The skill triggers on its own for multi-step, file-changing or vague requests.
+
+## Usage
+
+| You say | Effect |
+|---|---|
+| any non-trivial task | Phase 1 brief appears first |
+| `go` / `edit 2: ...` / `skip` | Confirm, change a numbered line, or skip the brief |
+| `skip prompt check` / `just do it` | Bypass the confirm gates for the session (real blockers still stop) |
+| `switch to Final-only` | PM stops pausing at milestones |
+
+Skipped automatically: pure questions, one-line fixes, slash commands.
+
+## Suggested sources
+
+When nothing installed fits, the skill suggests from known popular repos first (skipping what you already have): [anthropics/skills](https://github.com/anthropics/skills), [mattpocock/skills](https://github.com/mattpocock/skills), [obra/superpowers](https://github.com/obra/superpowers), [affaan-m/ECC](https://github.com/affaan-m/ECC), [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), plus the curated lists [travisvn/awesome-claude-skills](https://github.com/travisvn/awesome-claude-skills) and [ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills). It verifies a repo still exists before suggesting it, and installs nothing without your explicit approval.
+
+## Customize
+
+Everything lives in one file, [`SKILL.md`](SKILL.md). Edit it to change the color code, caps (max 3 🔴 questions, 2 parallel agents, 2–4 cards per sprint), model rules, or the known-repos list. It refers to `ecc:`-style role agents (planner, reviewer, tdd-guide) where available and falls back to `general-purpose` agents when they aren't installed.
+
+## Limitations
+
+- It is a prompt-level skill: behavior depends on the model following `SKILL.md`, not on enforced code.
+- It can't run `/compact` or install anything by itself; both need you.
+- Milestone quality depends on the agents and skills you have installed.
+
+## License
+
+No license file yet, so all rights are reserved by default. Open an issue if you want to reuse it.
