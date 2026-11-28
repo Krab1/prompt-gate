@@ -13,19 +13,26 @@ Short prompts usually lack role, constraints, context and a definition of done. 
 Three phases, always in this order.
 
 ### 1. Prompt Gate: structure the prompt
-The request is parsed into **Role, Goal, Context, Constraints, Output, Done-when, Assumptions** and shown as one short color-coded block. Only what can't be inferred is asked, each with a suggested default.
+The request is parsed into **Role, Goal, Context, Constraints, Output, Done-when, Assumptions** and shown as one short color-coded block. Only what can't be inferred is asked. Each 🔴 **needs-you** item is a separate question, asked one at a time with 2–3 predefined answers plus a custom one:
+
+```
+🔴 Language?       Go (Recommended) · Rust · TypeScript · Other…
+🔴 Source?         Paste URL · Local file · Search the web · Other…
+🔴 Output format?  Markdown · PDF · HTML · Other…
+```
+
+After the answers, one short block remains for approval:
 
 ```
 🔵 GOAL      Add retry logic to upload service
-🔴 1 LIMIT   Retry limit?  [3] / 5 / 10 / other
-🟡 2 ASSUME  Language: Go (matches repo)
-🟡 3 ASSUME  Backoff: exponential, no jitter
+🟡 1 ASSUME  Backoff: exponential, no jitter
+🟡 2 ASSUME  Scope: upload package only
 🟣 SCAN      Look in the project folder for examples, or start from scratch?  [scratch] / scan
-🟢 TOPICS    Role: Go engineer · Output: code + 1 test · Done: tests pass
+🟢 TOPICS    Role: Go engineer · Language: Go (you chose) · Done: tests pass
 → Go / edit # / skip
 ```
 
-Reply `edit 3: use jitter` or just `go`.
+Reply `edit 1: use jitter` or just `go`.
 
 | Marker | Meaning | Your action |
 |---|---|---|

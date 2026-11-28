@@ -12,19 +12,25 @@ Bypass: user says "skip prompt check" / "just do it" -> skip the confirm gates f
 🔵 goal · 🟢 clear/done · 🟡 assumption/change · 🔴 needs user · 🟠 choice among options · 🟣 optional extra · 🧪 test results
 If emoji can't render, use text tags: [GOAL] [OK] [ASSUME] [NEEDS] [PICK] [OPT] [TESTS].
 
+## 🔴 questions (applies in every phase)
+Every 🔴 NEEDS YOU is asked as a separate question, one at a time, via the AskUserQuestion tool (text fallback if unavailable): a short question, 2–3 predefined answers (most likely first, mark it "(Recommended)" when you have a default) plus the automatic custom "Other" so the user can type their own. Never batch several 🔴 into one message. Examples:
+- Language? → Go (Recommended) / Rust / TypeScript / Other
+- Source? → Paste URL / Local file / Search the web / Other
+- Output format? → Markdown / PDF / HTML / Other
+If only one sensible answer exists it's a 🟡 assumption, not a 🔴. Use the same one-by-one pattern for 🔴 in routing (Phase 2) and the PM's split questions (Phase 3).
+
 ## Phase 1 — Prompt Gate
 1. Parse the request into: Role, Goal, Context, Constraints, Output, Done-when, Assumptions.
 2. Fill gaps from memory and the prompt itself. Don't ask what can be inferred. Do NOT scan the project folder unasked: add one 🟣 line `SCAN  Look in the project folder for examples, or start from scratch?  [scratch] / scan`. Scan only if the user says so, then re-trim the 🔴 questions the files already answer.
-3. Show ONE compact block, fixed order 🔵, 🔴, 🟡, 🟢. Max ~10 lines, each line ≤12 words. Number every 🔴/🟡 line so the user can reply `edit 2: ...`. Omit empty colors.
-4. 🔴 max 3 items, each with a suggested default and quick options; overflow becomes 🟡. Never hide a 🟡.
+3. Show ONE compact block, fixed order 🔵, 🟡, 🟢 (max ~10 lines, each ≤12 words; number every 🟡 line so the user can reply `edit 2: ...`; omit empty colors). 🔴 items are NOT listed in the block: they are asked one by one (next step).
+4. 🔴 max 3 items; overflow becomes 🟡. Never hide a 🟡. Ask each 🔴 as its own question (see "🔴 questions" above), one at a time, most decision-shaping first; later questions may be dropped or reworded based on earlier answers. Then show the block with the answers filled in.
 5. Clear prompt -> short confirm only (🔵 + 🟢 + "Go?").
 6. End with `→ Go / edit # / skip`. Wait for the answer.
 
 ```
 🔵 GOAL      Add retry logic to upload service
-🔴 NEEDS YOU Retry limit?  [3] 5 / 10 / other
-🟡 ASSUME    Language: Go (matches repo)
-🟢 TOPICS    Role: Go engineer · Output: code + 1 test · Done: tests pass
+🟡 1 ASSUME  Backoff: exponential, no jitter
+🟢 TOPICS    Role: Go engineer · Language: Go (you chose) · Limit: 5 (you chose) · Done: tests pass
 → Go / edit # / skip
 ```
 
