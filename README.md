@@ -118,7 +118,9 @@ Start a new session so the skill list refreshes. The skill triggers on its own f
 | `skip prompt check` / `just do it` | Bypass the confirm gates for the session (real blockers still stop) |
 | `switch to Final-only` | PM stops pausing at milestones |
 
-Skipped automatically: pure questions, one-line fixes, slash commands.
+Skipped automatically: pure questions, one-line fixes, slash commands, delegated subagents, and input that is already a Finalized Prompt or task card (prevents the gate re-triggering inside delegated work).
+
+**Small vs large:** a small task (≤2 files, inline or one agent) gets a single combined confirm (brief + route) and runs inline, with no PM plan or milestones. Large tasks (≥3 files, ≥2 agents, or a new module) run the full three phases.
 
 ## Suggested sources
 
@@ -126,7 +128,7 @@ When nothing installed fits, the skill suggests from known popular repos first (
 
 ## Customize
 
-Everything lives in one file, [`SKILL.md`](SKILL.md). Edit it to change the color code, caps (max 3 🔴 questions, 2 parallel agents, 2–4 cards per sprint), model rules, or the known-repos list. It refers to `ecc:`-style role agents (planner, reviewer, tdd-guide) where available and falls back to `general-purpose` agents when they aren't installed.
+The core flow is in [`SKILL.md`](SKILL.md); the project-manager phase and the suggested-sources list are loaded only when needed from [`references/pm.md`](references/pm.md) and [`references/sources.md`](references/sources.md), which keeps the always-loaded part small. Edit them to change the color code, caps (max 3 🔴 questions, 2 parallel agents, 2–4 cards per sprint), model rules, or the known-repos list. It refers to `ecc:`-style role agents (planner, reviewer, tdd-guide) where available and falls back to `general-purpose` agents when they aren't installed.
 
 ## Limitations
 
