@@ -11,7 +11,7 @@ Run mode was set in Phase 1 (changeable anytime): **Milestones** (default) stops
 ## Run limits (both modes)
 - The plan states a rough estimate (≈N sprints, ≈M agent runs) and refines it per sprint. Keep `sprints_done` and `agent_runs` counters in `sprint-state.md`, updated after each sprint.
 - **Final only** never runs unbounded: after every 3 sprints, print one check-in line (done / left / estimate) and wait for `Continue / stop`. The user can change the interval ("check in every 5 sprints") or lift it ("no limit").
-- If actual work passes the estimate by 50%, stop and re-confirm as a 🟡 change before going on.
+- Baseline = the estimate confirmed at Go, stored in `sprint-state.md` as `baseline_runs`; per-sprint refinements never move it. If `agent_runs` passes `baseline_runs` by 50%, stop and re-confirm as a 🟡 change; the re-confirmed estimate becomes the new baseline.
 
 ## Task card (one agent, self-contained)
 ```
@@ -21,18 +21,18 @@ GOAL · CONTEXT (only needed files/diffs) · CONSTRAINTS · OUTPUT (short) · DO
 If a task can't be split without the user (architecture unknowns), stop: 🔴 with options + ★ (one question at a time). Minor gaps -> 🟡 assumptions.
 
 ## Sprint rules
-- Order as applicable: Architect -> Developer -> Tester -> Reviewer (matching `ecc:` reviewer, or the `general-purpose` fallback if not installed; before each milestone report, for non-trivial code). A Tester/Reviewer card must finish before each milestone report.
+- Order as applicable: Architect -> Developer -> Tester -> Reviewer (a matching reviewer agent, or the `code-review` skill if none is installed; before each milestone report, for non-trivial code). A Tester/Reviewer card must finish before each milestone report.
 - Max 2 agents in parallel, only if cards touch different files and have no dependency.
 - A card failing twice, a blocked dependency, or a 🔴 pauses the sprint and goes to the user.
 - Never run one huge pass; cut into more sprints.
 
 ## Context management
 - Agents get only their card + needed files; they return short results, raw output goes to files (reference by path).
-- Keep a rolling `sprint-state.md` outside the repo tree: always in the session scratchpad, never in the project tree. (goal, milestones, done cards, decisions, open issues). Each sprint starts from it. Delete it when the project is done.
+- Keep a rolling `sprint-state.md` (goal, milestones, counters, done cards, decisions, open issues) in the session scratchpad, never in the project tree. Each sprint starts from it. Delete it when the project is done.
 - Agent lifetime: default = fresh agent per card (context = card + needed files only). Message an earlier agent again (follow-up) only for a card that directly builds on its previous one within the same sprint. Never message agents from earlier sprints; start a fresh agent from card + `sprint-state.md`, never from old conversation.
 - If an agent's context grows large, stop messaging it and start a fresh one from state file + card. Compact after each sprint (one line per card).
 - PM budget rules (keep the PM's own context flat): don't read raw agent output or source files, only their ≤10-line results and file paths; the PM may run a card's VERIFY command itself and read its short result; never paste diffs, logs or test output into the chat, link the file; the state file is the source of truth, not the conversation; each card result is distilled to one line in the state file and then forgotten.
-- Milestone compaction (once per milestone, after the report is approved): 1) update `sprint-state.md` so it alone can restart the project (goal, milestone status, decisions, open issues, next 1–2 sprints, route/model choices); 2) tell the user to run the ready-made command `/compact keep: goal, route, sprint-state.md path, next milestone plan; drop: agent outputs, old sprint details` (the skill cannot run /compact itself; if the user prefers, `/clear` + "continue from sprint-state.md" also works); 3) after compaction, resume by re-reading only `sprint-state.md`. Final-only mode has no milestone stops: write the state file after every sprint and rely on auto-compact, mentioning the manual command once if context looks large.
+- Milestone compaction (once per milestone, after the report is approved): 1) update `sprint-state.md` so it alone can restart the project (goal, milestone status, decisions, open issues, next 1–2 sprints, route/model choices); 2) tell the user to run the ready-made command `/compact keep: goal, route, <full path of sprint-state.md>, next milestone plan; drop: agent outputs, old sprint details` (the skill cannot run /compact itself; if the user prefers, `/clear` + "continue the prompt-gate run from <full path>" also works; always print the real full path, never a placeholder); 3) after compaction, resume by re-reading only `sprint-state.md`. Final-only mode has no milestone stops: write the state file after every sprint and rely on auto-compact, mentioning the manual command once if context looks large.
 
 ## Sprint summary (≤6–8 lines, auto-continue if no 🔴)
 ```
@@ -49,7 +49,7 @@ MILESTONE n/N  <name>
 🟡 DECISIONS made without the user
 🔵 LEFT      remaining work, rough sprint count
 VERIFY       exact command/file/link + expected result
-🔴 NEEDS YOU Approve to start milestone n+1?
+🟠 DECIDE    Approve to start milestone n+1?
 → Approve / change # / pause / switch to Final-only
 ```
 On approval, do the milestone compaction step (see Context management) before starting the next milestone.

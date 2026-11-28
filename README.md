@@ -21,13 +21,12 @@ The request is parsed into **Role, Goal, Context, Constraints, Output, Done-when
 🔴 Output format?  Markdown · PDF · HTML · Other…
 ```
 
-After the answers, one short block remains for approval:
+For a small task, one short block remains for approval after the answers (large tasks skip it and confirm once in Phase 2):
 
 ```
 🔵 GOAL      Add retry logic to upload service
 🟡 1 ASSUME  Backoff: exponential, no jitter
 🟡 2 ASSUME  Scope: upload package only
-🟣 SCAN      New work only: look in the project folder for examples, or start from scratch?  [scratch] / scan
 🟢 TOPICS    Role: Go engineer · Language: Go (you chose) · Done: tests pass
 → Go / edit # / cancel
 ```
@@ -47,13 +46,13 @@ Reply `edit 1: use jitter` or just `go`.
 If emoji don't render, text tags are used instead: `[GOAL] [NEEDS] [ASSUME] [OK] [PICK] [OPT] [TESTS]`.
 
 ### 2. Prompt Manager: route the task
-After you confirm, Claude acts as **Prompt Manager** and decides *who* does the work, without doing it:
+Once the questions are answered, Claude acts as **Prompt Manager** and decides *who* does the work, without doing it:
 
-- **Model:** haiku for mechanical work, sonnet for normal builds, opus for planning, review, security and ambiguous or multi-file work.
+- **Model:** haiku for mechanical work, sonnet for normal builds, opus for planning, review, security and ambiguous work (chosen by role, not by project size).
 - **Skill / agent:** chosen from what is actually installed. If several fit, you get a short pick list (max 3) with one line per option and a ★ recommendation. It never silently picks between near-equal options.
 - **Visual design:** the skill mentions an optional *draft-off*: the same trimmed prompt goes to each candidate skill for a small draft, and you pick the winner. It notes the extra token cost and lets you decide.
 - **Nothing fits?** A `GET MORE` suggestion offers skills or plugins you don't have (see [Suggested sources](#suggested-sources)). Nothing is installed without your explicit yes.
-- The result is the **Finalized Prompt** (role, goal, context, constraints, output, done-when, confirmed assumptions, route). It is always printed in full after all your answers and picks are applied, before any delegation starts. Reply with changes and it is reprinted.
+- The result is the **Finalized Prompt** (role, goal, context, constraints, output, done-when, confirmed assumptions, route). It is always printed in full after all your answers and picks are applied, before any delegation starts. For large tasks it is the single confirm. Reply with changes and it is reprinted.
 
 ### 3. Senior Project Manager: delegate in sprints
 The PM **never builds, edits, tests or designs anything itself**. It splits the Finalized Prompt into task cards and starts a specific agent + skill for each.
@@ -74,9 +73,9 @@ MILESTONE 2/4  API works with test data
 🟢 DONE      Endpoints /upload, /status · retry logic
 🧪 TESTS     14 pass · 1 fail (upload timeout) · not tested: auth
 🟡 DECISIONS Backoff exponential, cap 30s
-🟠 LEFT      Auth, UI, deploy config (~3 sprints)
+🔵 LEFT      Auth, UI, deploy config (~3 sprints)
 VERIFY       Run: <command> · Expect: <result>
-🔴 NEEDS YOU Approve to start milestone 3?
+🟠 DECIDE    Approve to start milestone 3?
 → Approve / change # / pause / switch to Final-only
 ```
 
@@ -85,7 +84,7 @@ VERIFY       Run: <command> · Expect: <result>
 The manager's context is kept flat on purpose:
 
 - Agents get only their card and the files they need, and return short results. Raw output goes to files, referenced by path.
-- A rolling `sprint-state.md` (kept outside the repo tree: scratchpad, or git-excluded `.claude/`) is the source of truth (goal, milestones, decisions, open issues). It is deleted when the project is done.
+- A rolling `sprint-state.md` (kept outside the repo tree, in the session scratchpad) is the source of truth (goal, milestones, decisions, open issues). It is deleted when the project is done.
 - Default is a **fresh agent per card**. An agent is reused only when a card directly builds on its previous one in the same sprint. Agents from earlier sprints are never messaged again; each sprint starts fresh from the card and state file.
 - **Once per milestone**, after you approve the report, the PM updates the state file and gives you a ready command to run, because a skill can't run `/compact` itself:
 
