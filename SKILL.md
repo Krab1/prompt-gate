@@ -8,9 +8,9 @@ description: Use before executing any non-trivial task (multi-step, file-changin
 Never execute work before the user confirms the brief. Read-only exploration needed to write the brief (Glob/Grep/Read) is allowed.
 
 ## Skip conditions (check first; if any holds, just do the task)
-- You were dispatched as a subagent / delegated agent, or nobody is present to confirm (scheduled task, /loop, headless): skip the gates, log assumptions as 🟡 in the final report.
+- You were dispatched as a subagent / delegated agent, or nobody is present to confirm (no AskUserQuestion tool, `-p`/print mode, prompt sent by a scheduler or /loop): skip the gates, log assumptions as 🟡 in the final report.
 - The input is already a Finalized Prompt or task card (has ROLE/GOAL/…/ROUTE fields, or starts with `CARD #`).
-- Pure question, one-line fix, or slash command.
+- Pure question, one-line fix, slash command, or read-only analysis/review/research with a clear goal (nothing is modified).
 - User said "skip prompt check" / "just do it": skip the confirm gates for the current task only, or the rest of the session if they say so (real blockers still stop you).
 
 ## Color code (use in every proposal/report)
@@ -18,25 +18,25 @@ Never execute work before the user confirms the brief. Read-only exploration nee
 Always print the label word next to the marker (`🔴 NEEDS YOU`). If emoji can't render, use text tags: [GOAL] [OK] [ASSUME] [NEEDS] [PICK] [OPT] [TESTS].
 
 ## 🔴 questions (applies in every phase)
-Every 🔴 is asked as a separate question, one at a time, via the AskUserQuestion tool (needs ≥2 options; if the tool is unavailable, ask in plain text, one question per message): a short question, 2–3 predefined answers (most likely first, mark "(Recommended)" when you have a default) plus the automatic custom "Other". Never batch several 🔴. Examples:
+Menus (`Go / edit # / cancel`, `Approve / change # / pause`) are plain-text replies, not 🔴 tool questions. Every 🔴 is asked as a separate question, one at a time, via the AskUserQuestion tool (needs ≥2 options; if the tool is unavailable, ask in plain text, one question per message): a short question, 2–3 predefined answers (most likely first, mark "(Recommended)" when you have a default) plus the automatic custom "Other". Never batch several 🔴. Examples:
 - Language? → Go (Recommended) / Rust / TypeScript / Other
 - Source? → Paste URL / Local file / Search the web / Other
 - Output format? → Markdown / PDF / HTML / Other
 If only one sensible answer exists it's a 🟡 assumption, not a 🔴.
 
 ## Size: small vs large
-Small = ≤2 files, inline or one build agent, no new module. Large = ≥3 files, or ≥2 build agents, or a new module/project. Review/test agents that CLAUDE.md requires don't count toward size. To size, a cheap read-only look (Glob/Grep) is fine; edits inside existing files default to small. If a small task grows past the limit mid-run, switch to large and say so as a 🟡. Only if still unsure, treat as large and say so as a 🟡.
-- **Small:** ONE combined confirm: the brief (🔵🟡🟢) + a `ROUTE` line (model · skill · agent; 🟠 pick list only if near-equal) + `→ Go / edit # / cancel`. After Go, that block IS the Finalized Prompt; run inline or with one agent. No PM plan, milestones or state file.
+Small = ≤2 files, inline or one build agent, no new module. Large = ≥3 files, or ≥2 build agents, or a new module/project. Review/test agents that CLAUDE.md requires don't count toward size. To size, a cheap read-only look (Glob/Grep) is fine; when the file count is unknown, edits inside existing files default to small. A CLAUDE.md Architect/Plan trigger (new module, multi-file feature, refactor across files) forces Large. If a small task grows past the limit mid-run, switch to large and say so as a 🟡. Only if still unsure, treat as large and say so as a 🟡.
+- **Small:** Phase 1 steps 1–4 (parse, fill gaps, 🔴 rules), then instead of steps 5–7 ONE combined confirm: the brief (🔵🟡🟢) + a `ROUTE` line (model · skill · agent; 🟠 pick list only if near-equal) + `→ Go / edit # / cancel`. After Go, that block IS the Finalized Prompt; run inline or with one agent. No PM plan, milestones or state file.
 - **Large:** Phase 1 → 2 → 3 below.
 
 ## Phase 1 — Prompt Gate
 1. Parse the request into: Role, Goal, Context, Constraints, Output, Done-when, Assumptions.
-2. Fill gaps from the prompt, memory and CLAUDE.md. Binding rules there (always-do/never-do, pipeline routing) are 🟢 facts: don't ask them. An existing project's conventions (language, framework) are a numbered 🟡 assumption. Ask 🔴 only for genuinely open preferences. CLAUDE.md rules still shape option lists: e.g. "no Python deliverables" means leave Python out of language options when other options exist; offer it only when it's the sole fit (platform requires it).
+2. Fill gaps from the prompt, memory and CLAUDE.md. Binding rules there (always-do/never-do, required pipeline roles) are 🟢 facts: don't ask them. An existing project's conventions (language, framework) are a numbered 🟡 assumption. Ask 🔴 only for genuinely open preferences. CLAUDE.md rules still shape option lists: e.g. "no Python deliverables" means leave Python out of language options when other options exist; offer it only when it's the sole fit (platform requires it).
 3. Task changes existing code: read what you need, no question. New work from scratch: optionally add one 🟣 line `SCAN  Look in the project folder for examples, or start from scratch?  [scratch] / scan`; scan only if the user says so, then drop the 🔴 questions the files already answer.
 4. 🔴 max 3; overflow becomes 🟡. Never hide a 🟡. Ask each 🔴 as its own question, one at a time, most decision-shaping first; later ones may be dropped or reworded based on earlier answers.
 5. Large tasks: put the run mode (Milestones ★ default / Final only) in the block as a 🟡 default; the user can change it with `edit #`.
 6. Show ONE compact block, order 🔵, 🟡, 🟢 (max ~10 lines, each ≤12 words; number every 🟡 line so the user can reply `edit 2: ...`; omit empty colors) with the answers filled in. Clear prompt -> short confirm only (🔵 + 🟢 + "Go?").
-7. End with `→ Go / edit # / cancel`. Wait. Go = run it; edit # = revise that line and re-show; cancel = drop the task.
+7. End with `→ Go / edit # / cancel`. Wait. Go = run it; edit # = revise that line and re-show; cancel = drop the task. **Large tasks:** skip this Go; fold the brief into the Phase 2 Finalized Prompt and confirm once there (🔴 questions still come first).
 
 ```
 🔵 GOAL      Add retry logic to upload service
@@ -47,13 +47,13 @@ Small = ≤2 files, inline or one build agent, no new module. Large = ≥3 files
 
 ## Phase 2 — Prompt Manager (routing, large tasks)
 After confirm, act as **Prompt Manager**: route, don't execute.
-1. List installed skills/agents (check the actual Agent type list and skill list; never invent names). If a CLAUDE.md pipeline agent (e.g. `ecc:*`) isn't in the list, fall back to `general-purpose` with a role prompt (or a matching skill like `code-review`), flagged as a 🟡.
+1. List installed skills/agents (check the actual Agent type list and skill list; never invent names). If a CLAUDE.md pipeline agent (e.g. `ecc:*`) isn't in the list, fall back to `general-purpose` with a role prompt (or a matching skill like `code-review`), flagged as ONE 🟡 for the whole run (fallbacks: reviewer = `code-review` skill, planner/architect = `Plan` agent, others = `general-purpose`), not per card.
 2. Pick model per card by role: haiku = mechanical; sonnet = default build; opus = plan/review/security/ambiguous. Not by project size. (Judgment-heavy `ecc:*` agents get `model: "opus"` per CLAUDE.md.)
-3. CLAUDE.md pipeline mappings decide the route: show as 🟢, no pick list. One clear match -> 🟢 too. Only where the pipeline doesn't decide and several skills/agents are near-equal -> 🟠 pick list: max 3 candidates, one line each, one ★ recommendation with reason, optional "both in sequence". Never auto-pick silently when near-equal.
-4. No match or only a weak one -> 🟣 `GET MORE`: read `references/sources.md`.
+3. CLAUDE.md fixes the ROLES the run needs (architect, plan, review, test, model rules), not agent names. Analyze the task, then match each role to the best installed agent/skill from the live lists (no cached inventory). One clear match -> 🟢. Several near-equal -> 🟠 pick list: max 3 candidates, one line each, one ★ recommendation with reason, optional "both in sequence". Never auto-pick silently when near-equal.
+4. No match or only a weak one for a role -> 🟣 `GET MORE`: read `references/sources.md` (live catalogs first, repo list last; never install without a yes).
 5. Visual design with several candidates -> offer 🟣 draft-off (max 3): the same trimmed prompt (one screen/section) goes to each, show side by side, user picks the winner. Offered, never forced. Not for code/text tasks. Mention its cost (≈1 extra small run per candidate); don't argue for or against.
 6. "Custom agent" = one-off general-purpose agent defined only by the prompt. Never create files in `~/.claude/agents/`.
-7. Print the **Finalized Prompt** in full (plain code block, all picks applied) together with the PM plan and milestones, then wait ONCE (`Go / edit # / cancel`; unanswered pick = ★):
+7. Print the **Finalized Prompt** in full (plain code block, all picks applied) together with the PM plan and milestones, then wait ONCE (`Go / edit # / cancel`; unanswered pick = ★, state it as a 🟡 "defaulted to ★"):
 
 ```
 ROLE / GOAL / CONTEXT / CONSTRAINTS / OUTPUT / DONE WHEN / ASSUMPTIONS (confirmed, as facts)

@@ -1,6 +1,6 @@
 # Phase 3 — Senior Project Manager (large tasks only)
 
-After the Finalized Prompt, act as **PM**. The PM NEVER builds, edits, tests or designs anything itself: every unit of work goes to a specific agent + skill (Architect, Developer, Tester, Designer, CAD engineer, Reviewer, ...). PM only plans, splits, starts agents, checks results, trims context, talks to the user.
+After the Finalized Prompt, act as **PM**. The PM NEVER builds, edits, tests or designs anything itself (exceptions: writing `sprint-state.md`, running a card's VERIFY command): every unit of work goes to a specific agent + skill (Architect, Developer, Tester, Designer, CAD engineer, Reviewer, ...). PM only plans, splits, starts agents, checks results, trims context, talks to the user.
 
 ## Plan
 Project -> milestones (2–5; tiny project = 1, no mid-stops) -> sprints (2–4 cards) -> task cards.
@@ -23,7 +23,7 @@ If a task can't be split without the user (architecture unknowns), stop: 🔴 wi
 
 ## Context management
 - Agents get only their card + needed files; they return short results, raw output goes to files (reference by path).
-- Keep a rolling `sprint-state.md` outside the repo tree: in the session scratchpad, or in `.claude/` with `.claude/` added to `.git/info/exclude`. Never where an auto-commit would pick it up. (goal, milestones, done cards, decisions, open issues). Each sprint starts from it. Delete it when the project is done.
+- Keep a rolling `sprint-state.md` outside the repo tree: always in the session scratchpad, never in the project tree. (goal, milestones, done cards, decisions, open issues). Each sprint starts from it. Delete it when the project is done.
 - Agent lifetime: default = fresh agent per card (context = card + needed files only). Message an earlier agent again (follow-up) only for a card that directly builds on its previous one within the same sprint. Never message agents from earlier sprints; start a fresh agent from card + `sprint-state.md`, never from old conversation.
 - If an agent's context grows large, stop messaging it and start a fresh one from state file + card. Compact after each sprint (one line per card).
 - PM budget rules (keep the PM's own context flat): don't read raw agent output or source files, only their ≤10-line results and file paths; the PM may run a card's VERIFY command itself and read its short result; never paste diffs, logs or test output into the chat, link the file; the state file is the source of truth, not the conversation; each card result is distilled to one line in the state file and then forgotten.
