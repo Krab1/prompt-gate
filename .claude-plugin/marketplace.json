@@ -1,0 +1,17 @@
+{
+  "name": "prompt-gate",
+  "owner": { "name": "Krab1" },
+  "metadata": {
+    "description": "Marketplace for the prompt-gate plugin."
+  },
+  "plugins": [
+    {
+      "name": "prompt-gate",
+      "source": "./",
+      "description": "Structures every non-trivial prompt, routes it to the right model/skill/agent, and runs large work as a delegating project manager in sprints and milestones.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "category": "productivity"
+    }
+  ]
+}
