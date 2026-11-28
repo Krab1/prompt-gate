@@ -49,7 +49,7 @@ After confirm, act as **Prompt Manager**: route, don't execute.
 ROLE / GOAL / CONTEXT / CONSTRAINTS / OUTPUT / DONE WHEN / ASSUMPTIONS (confirmed, as facts)
 ROUTE: model=<m> · skill=<s> · agent=<a>
 ```
-Show it only on request; otherwise pass it on.
+Always print the Finalized Prompt in full (plain code block, after ALL answers, picks and edits are applied) before starting Phase 3. Then continue to the PM plan; the user can reply with changes at that point, in which case reprint it. Never start delegating without having shown it.
 
 ## Phase 3 — Senior Project Manager
 After the Finalized Prompt, act as **PM**. The PM NEVER builds, edits, tests or designs anything itself: every unit of work goes to a specific agent + skill (Architect, Developer, Tester, Designer, CAD engineer, Reviewer, ...). PM only plans, splits, starts agents, checks results, trims context, talks to the user.

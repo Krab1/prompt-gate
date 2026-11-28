@@ -53,7 +53,7 @@ After you confirm, Claude acts as **Prompt Manager** and decides *who* does the 
 - **Skill / agent:** chosen from what is actually installed. If several fit, you get a short pick list (max 3) with one line per option and a ★ recommendation. It never silently picks between near-equal options.
 - **Visual design:** the skill mentions an optional *draft-off*: the same trimmed prompt goes to each candidate skill for a small draft, and you pick the winner. It notes the extra token cost and lets you decide.
 - **Nothing fits?** A `GET MORE` suggestion offers skills or plugins you don't have (see [Suggested sources](#suggested-sources)). Nothing is installed without your explicit yes.
-- The result is the **Finalized Prompt** (role, goal, context, constraints, output, done-when, confirmed assumptions, route).
+- The result is the **Finalized Prompt** (role, goal, context, constraints, output, done-when, confirmed assumptions, route). It is always printed in full after all your answers and picks are applied, before any delegation starts. Reply with changes and it is reprinted.
 
 ### 3. Senior Project Manager: delegate in sprints
 The PM **never builds, edits, tests or designs anything itself**. It splits the Finalized Prompt into task cards and starts a specific agent + skill for each.
