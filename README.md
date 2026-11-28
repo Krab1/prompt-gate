@@ -27,9 +27,9 @@ After the answers, one short block remains for approval:
 🔵 GOAL      Add retry logic to upload service
 🟡 1 ASSUME  Backoff: exponential, no jitter
 🟡 2 ASSUME  Scope: upload package only
-🟣 SCAN      Look in the project folder for examples, or start from scratch?  [scratch] / scan
+🟣 SCAN      New work only: look in the project folder for examples, or start from scratch?  [scratch] / scan
 🟢 TOPICS    Role: Go engineer · Language: Go (you chose) · Done: tests pass
-→ Go / edit # / skip
+→ Go / edit # / cancel
 ```
 
 Reply `edit 1: use jitter` or just `go`.
@@ -85,8 +85,8 @@ VERIFY       Run: <command> · Expect: <result>
 The manager's context is kept flat on purpose:
 
 - Agents get only their card and the files they need, and return short results. Raw output goes to files, referenced by path.
-- A rolling `sprint-state.md` in the project folder is the source of truth (goal, milestones, decisions, open issues). It is deleted when the project is done.
-- Default is a **fresh agent per card**. An agent is reused only when a card directly builds on its previous one in the same sprint. All agents are closed at sprint end.
+- A rolling `sprint-state.md` (kept outside the repo tree: scratchpad, or git-excluded `.claude/`) is the source of truth (goal, milestones, decisions, open issues). It is deleted when the project is done.
+- Default is a **fresh agent per card**. An agent is reused only when a card directly builds on its previous one in the same sprint. Agents from earlier sprints are never messaged again; each sprint starts fresh from the card and state file.
 - **Once per milestone**, after you approve the report, the PM updates the state file and gives you a ready command to run, because a skill can't run `/compact` itself:
 
 ```
@@ -114,11 +114,11 @@ Start a new session so the skill list refreshes. The skill triggers on its own f
 | You say | Effect |
 |---|---|
 | any non-trivial task | Phase 1 brief appears first |
-| `go` / `edit 2: ...` / `skip` | Confirm, change a numbered line, or skip the brief |
-| `skip prompt check` / `just do it` | Bypass the confirm gates for the session (real blockers still stop) |
+| `go` / `edit 2: ...` / `cancel` | Confirm, change a numbered line, or drop the task |
+| `skip prompt check` / `just do it` | Bypass the confirm gates for the current task, or the session if you say so (real blockers still stop) |
 | `switch to Final-only` | PM stops pausing at milestones |
 
-Skipped automatically: pure questions, one-line fixes, slash commands, delegated subagents, and input that is already a Finalized Prompt or task card (prevents the gate re-triggering inside delegated work).
+Skipped automatically: pure questions, one-line fixes, slash commands, delegated subagents, unattended runs (scheduled, /loop, headless; assumptions are logged), and input that is already a Finalized Prompt or task card (prevents the gate re-triggering inside delegated work).
 
 **Small vs large:** a small task (≤2 files, inline or one agent) gets a single combined confirm (brief + route) and runs inline, with no PM plan or milestones. Large tasks (≥3 files, ≥2 agents, or a new module) run the full three phases.
 

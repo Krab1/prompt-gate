@@ -3,9 +3,9 @@
 Use when routing finds no match or only a weak one.
 
 1. Check what's installed first; only then offer a 🟣 `GET MORE` line.
-2. Search: plugin catalog (SearchPlugins / SuggestPluginInstall), standalone skills (SuggestSkills, `find-skills` for GitHub skillsets), connectors (suggest_connectors).
+2. Search with whichever of these exist (deferred tools: load via ToolSearch first): plugin catalog (`SearchPlugins` / `SuggestPluginInstall`), skills (`SearchSkills` / `SuggestSkills`), connectors (`mcp__mcp-registry__suggest_connectors`). If none exist, use the `find-skills` skill (GitHub skillsets).
 3. Show up to 3 results, one line each: what it does, source.
-4. Known repos to suggest from first (skip any already installed; say "popular", never quote star counts):
+4. Known repos to suggest from first (this list can go stale; check installed skills/plugins first and skip any already installed, e.g. superpowers, ponytail; say "popular", never quote star counts):
    - anthropics/skills — official: pdf, pptx, xlsx, webapp-testing, mcp-builder
    - mattpocock/skills — TDD, diagnosing, code review, PRs
    - obra/superpowers — brainstorm, plans, debugging, TDD
