@@ -1,7 +1,7 @@
 {
   "name": "prompt-gate",
   "description": "Structures every non-trivial prompt, routes it to the right model/skill/agent, and runs large work as a delegating project manager in sprints and milestones.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": { "name": "Krab1" },
   "homepage": "https://github.com/Krab1/prompt-gate",
   "repository": "https://github.com/Krab1/prompt-gate",

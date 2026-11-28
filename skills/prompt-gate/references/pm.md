@@ -8,6 +8,11 @@ A milestone must be something the user can run/read/test, but not the full produ
 
 Run mode was set in Phase 1 (changeable anytime): **Milestones** (default) stops at each milestone; **Final only** keeps iterating and shows only the end product; 🔴 blockers still stop.
 
+## Run limits (both modes)
+- The plan states an estimate: ≈N sprints, ≈M agent runs.
+- **Final only** never runs unbounded: after every 3 sprints, print one check-in line (done / left / estimate) and wait for `Continue / stop`. The user can change the interval ("check in every 5 sprints") or lift it ("no limit").
+- If actual work passes the estimate by 50%, stop and re-confirm as a 🟡 change before going on.
+
 ## Task card (one agent, self-contained)
 ```
 CARD #n [Sprint k]  AGENT / SKILL / MODEL

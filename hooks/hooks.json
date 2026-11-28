@@ -1,0 +1,16 @@
+{
+  "description": "Reminds Claude to run the prompt-gate skill first on non-trivial tasks.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo prompt-gate plugin active: for every non-trivial task invoke the prompt-gate skill first, before other skills or tools. Skip it for subagents, pure questions, one-line fixes, read-only reviews, or when the user says skip prompt check."
+          }
+        ]
+      }
+    ]
+  }
+}
