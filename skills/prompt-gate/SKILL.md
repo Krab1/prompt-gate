@@ -35,9 +35,9 @@ Small = ≤2 files, inline or one build agent, no new module. Large = ≥3 files
 2. Fill gaps from the prompt, memory and CLAUDE.md. Binding rules there (always-do/never-do, required pipeline roles) are 🟢 facts: don't ask them. An existing project's conventions (language, framework) are a numbered 🟡 assumption. Ask 🔴 only for genuinely open preferences. CLAUDE.md rules still shape option lists: e.g. "no Python deliverables" means leave Python out of language options when other options exist; offer it only when it's the sole fit (platform requires it).
 3. Task changes existing code: read what you need, no question. New work from scratch: optionally add one 🟣 line `SCAN  Look in the project folder for examples, or start from scratch?  [scratch] / scan`; scan only if the user says so, then drop the 🔴 questions the files already answer.
 4. 🔴 max 3; overflow becomes 🟡. Never hide a 🟡. Ask each 🔴 as its own question, one at a time, most decision-shaping first; later ones may be dropped or reworded based on earlier answers.
-5. Large tasks: put the run mode (Milestones ★ default / Final only) in the block as a 🟡 default; the user can change it with `edit #`.
-6. Show ONE compact block, order 🔵, 🟡, 🟢 (max ~10 lines, each ≤12 words; number every 🟡 line so the user can reply `edit 2: ...`; omit empty colors) with the answers filled in. Clear prompt -> short confirm only (🔵 + 🟢 + "Go?").
-7. End with `→ Go / edit # / cancel`. Wait. Go = run it; edit # = revise that line and re-show; cancel = drop the task. **Large tasks:** no Go here. Once the 🔴 questions are answered, go straight to Phase 2, which holds the single confirm (step 7).
+5. Large tasks: put the run mode (Milestones ★ default / Final only) in the brief as a 🟡 default.
+6. Small tasks: show ONE compact block, order 🔵, 🟡, 🟢 (max ~10 lines, each ≤12 words; number every 🟡 line so the user can reply `edit 2: ...`; omit empty colors) with the answers filled in. Clear prompt -> short confirm only (🔵 + 🟢 + "Go?").
+7. End with `→ Go / edit # / cancel`. Wait. Go = run it; edit # = revise that line and re-show; cancel = drop the task. **Large tasks:** don't show this block or ask Go here. Once the 🔴 questions are answered, go straight to Phase 2: the brief's 🟡 lines (same numbers, so `edit #` still works) and the run mode go into the Finalized Prompt, which holds the single confirm (step 7).
 
 ```
 🔵 GOAL      Add retry logic to upload service
@@ -54,11 +54,13 @@ Once Phase 1 is done (🔴 answered; for large tasks there is no Go yet, the sin
 4. No match or only a weak one for a role -> 🟣 `GET MORE`: read `references/sources.md` (live catalogs first, repo list last; never install without a yes).
 5. Visual design with several candidates -> offer 🟣 draft-off (max 3): the same trimmed prompt (one screen/section) goes to each, show side by side, user picks the winner. Offered, never forced. Not for code/text tasks. Mention its cost (≈1 extra small run per candidate); don't argue for or against.
 6. "Custom agent" = one-off general-purpose agent defined only by the prompt. Never create files in `~/.claude/agents/`.
-7. First read `references/pm.md` (Plan and Run limits sections) so the plan, milestones and estimate follow its rules. Then print the **Finalized Prompt** in full (plain code block, all picks applied) together with the PM plan and milestones, then wait ONCE (`Go / edit # / cancel`; unanswered pick = ★, state it as a 🟡 "defaulted to ★"):
+7. First read `references/pm.md` (Plan and Run limits sections) so the plan, milestones and estimate follow its rules. Then print the **Finalized Prompt** in full (plain code block, all picks applied) together with the milestone-level PM plan and a rough estimate (the sprint and card split happens after Go). If building that plan needs a 🔴 (architecture unknowns), ask it BEFORE printing. Then wait ONCE (`Go / edit # / cancel`; unanswered pick = ★, state it as a 🟡 "defaulted to ★"):
 
 ```
-ROLE / GOAL / CONTEXT / CONSTRAINTS / OUTPUT / DONE WHEN / ASSUMPTIONS (confirmed, as facts)
+ROLE / GOAL / CONTEXT / CONSTRAINTS / OUTPUT / DONE WHEN
+ASSUMPTIONS: the numbered 🟡 lines from the brief (confirmed = facts)
 ROUTE: model=<m> · skill=<s> · agent=<a>
+RUN MODE: milestones | final-only   (large tasks only)
 ```
 If the user replies with changes, reprint. Never start delegating without having shown it.
 

@@ -3,11 +3,11 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear",
+        "matcher": "startup|resume|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "echo prompt-gate plugin active: for every non-trivial task invoke the prompt-gate skill first, before other skills or tools. Skip it for subagents, pure questions, one-line fixes, read-only reviews, or when the user says skip prompt check."
+            "command": "echo prompt-gate plugin active: for every non-trivial task invoke the prompt-gate skill first, before other skills or tools. Its skip conditions decide when to skip. If a prompt-gate run is in progress, resume it from its sprint-state.md file."
           }
         ]
       }

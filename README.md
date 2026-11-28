@@ -102,7 +102,7 @@ Install as a Claude Code plugin. In a session, run:
 /plugin install prompt-gate@prompt-gate
 ```
 
-Start a new session so the skill list refreshes. A small session-start hook reminds Claude to run the skill first on every non-trivial task, and you can run it yourself with `/prompt-gate:prompt-gate`.
+Start a new session so the skill list refreshes. A small session-start hook reminds Claude to run the skill first on every non-trivial task, and you can run it yourself with `/prompt-gate:prompt-gate`. To pause the reminder, say `skip prompt check`; `/plugin disable prompt-gate@prompt-gate` turns off the skill and the hook together.
 
 Prefer a plain skill without the plugin system? Copy the `skills/prompt-gate/` folder into `~/.claude/skills/`.
 
@@ -115,7 +115,7 @@ Prefer a plain skill without the plugin system? Copy the `skills/prompt-gate/` f
 | `skip prompt check` / `just do it` | Bypass the confirm gates for the current task, or the session if you say so (real blockers still stop) |
 | `switch to Final-only` | PM stops pausing at milestones |
 
-Skipped automatically: pure questions, one-line fixes, read-only reviews, built-in slash commands (e.g. `/compact`), delegated subagents, unattended runs (scheduled, /loop, headless; assumptions are logged), and input that is already a Finalized Prompt or task card (prevents the gate re-triggering inside delegated work). Running `/prompt-gate:prompt-gate` yourself always runs the gate, even for a question or read-only review.
+Skipped automatically: pure questions, one-line fixes, read-only reviews, built-in slash commands (e.g. `/compact`), delegated subagents, unattended runs (scheduled, /loop, headless; assumptions are logged), and input that is already a Finalized Prompt or task card (prevents the gate re-triggering inside delegated work). Running `/prompt-gate:prompt-gate` yourself always runs the gate, even for a question or read-only review. The skip conditions in `SKILL.md` are the single source of truth; this list is a summary.
 
 **Small vs large:** a small task (≤2 files, inline or one agent) gets a single combined confirm (brief + route) and runs inline, with no PM plan or milestones. Large tasks (≥3 files, ≥2 agents, or a new module) run the full three phases.
 
@@ -125,7 +125,7 @@ When nothing installed fits, the skill suggests from known popular repos first (
 
 ## Customize
 
-The core flow is in [`skills/prompt-gate/SKILL.md`](skills/prompt-gate/SKILL.md); the project-manager phase and the suggested-sources list are loaded only when needed from [`pm.md`](skills/prompt-gate/references/pm.md) and [`sources.md`](skills/prompt-gate/references/sources.md), which keeps the always-loaded part small. Edit them to change the color code, caps (max 3 🔴 questions, 2 parallel agents, 2–4 cards per sprint), model rules, or the known-repos list. When you change the skill, bump `version` in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, otherwise installed copies may not update. It refers to `ecc:`-style role agents (planner, reviewer, tdd-guide) where available and falls back to `general-purpose` agents when they aren't installed.
+The core flow is in [`skills/prompt-gate/SKILL.md`](skills/prompt-gate/SKILL.md); the project-manager phase and the suggested-sources list are loaded only when needed from [`pm.md`](skills/prompt-gate/references/pm.md) and [`sources.md`](skills/prompt-gate/references/sources.md), which keeps the always-loaded part small. Edit them to change the color code, caps (max 3 🔴 questions, 2 parallel agents, 2–4 cards per sprint), model rules, or the known-repos list. When you change the skill, bump `version` in `.claude-plugin/plugin.json` (the only place it is set), otherwise installed copies may not update. It refers to `ecc:`-style role agents (planner, reviewer, tdd-guide) where available and falls back to `general-purpose` agents when they aren't installed.
 
 ## Limitations
 
