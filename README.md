@@ -1,5 +1,10 @@
 # prompt-gate
 
+[![License: MIT](https://img.shields.io/github/license/Krab1/prompt-gate)](LICENSE)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FKrab1%2Fprompt-gate%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version)](.claude-plugin/plugin.json)
+[![Last commit](https://img.shields.io/github/last-commit/Krab1/prompt-gate)](https://github.com/Krab1/prompt-gate/commits/main)
+[![Stars](https://img.shields.io/github/stars/Krab1/prompt-gate?style=flat)](https://github.com/Krab1/prompt-gate/stargazers)
+
 A [Claude Code](https://claude.com/claude-code) skill that makes sure every non-trivial prompt is **structured, confirmed and routed** before any work starts, then runs the work as a **project manager that only delegates**, in small sprints and milestones.
 
 > Vague prompt in → clear brief → right model/skill/agent → sprint-by-sprint delegated execution → milestone reports you can verify.
