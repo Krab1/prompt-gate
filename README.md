@@ -40,7 +40,7 @@ Reply `edit 1: use jitter` or just `go`.
 
 | Marker | Meaning | Your action |
 |---|---|---|
-| 🔵 | Goal | Confirm |
+| 🔵 | Goal / what's left | Confirm |
 | 🔴 | Needs you (info missing, max 3) | Pick or answer |
 | 🟡 | Assumption Claude made | Review, override |
 | 🟢 | Clear / inferred | Skim |
@@ -77,10 +77,10 @@ Milestone report:
 MILESTONE 2/4  API works with test data
 🟢 DONE      Endpoints /upload, /status · retry logic
 🧪 TESTS     14 pass · 1 fail (upload timeout) · not tested: auth
-🟡 DECISIONS Backoff exponential, cap 30s
+🟡 1 DECISION Backoff exponential, cap 30s
 🔵 LEFT      Auth, UI, deploy config (~3 sprints)
 VERIFY       Run: <command> · Expect: <result>
-🟠 DECIDE    Approve to start milestone 3?
+DECIDE       Approve to start milestone 3?
 → Approve / change # / pause / switch to Final-only
 ```
 
@@ -89,12 +89,12 @@ VERIFY       Run: <command> · Expect: <result>
 The manager's context is kept flat on purpose:
 
 - Agents get only their card and the files they need, and return short results. Raw output goes to files, referenced by path.
-- A rolling `sprint-state.md` (kept outside the repo tree, in the session scratchpad) is the source of truth (goal, milestones, decisions, open issues). It is deleted when the project is done.
+- A rolling `sprint-state.md` (kept outside the repo tree, in the session scratchpad) is the source of truth (goal, milestones, decisions, open issues). It is deleted only after you accept the final report.
 - Default is a **fresh agent per card**. An agent is reused only when a card directly builds on its previous one in the same sprint. Agents from earlier sprints are never messaged again; each sprint starts fresh from the card and state file.
 - **Once per milestone**, after you approve the report, the PM updates the state file and gives you a ready command to run, because a skill can't run `/compact` itself:
 
 ```
-/compact keep: goal, route, sprint-state.md path, next milestone plan; drop: agent outputs, old sprint details
+/compact keep: goal, route, <full path of sprint-state.md>, next milestone plan; drop: agent outputs, old sprint details
 ```
 
 ## Install
@@ -106,9 +106,9 @@ Install as a Claude Code plugin. In a session, run:
 /plugin install prompt-gate@prompt-gate
 ```
 
-Start a new session so the skill list refreshes. A small session-start hook reminds Claude to run the skill first on every non-trivial task, and you can run it yourself with `/prompt-gate:prompt-gate`. To pause the reminder, say `skip prompt check`; `/plugin disable prompt-gate@prompt-gate` turns off the skill and the hook together.
+Start a new session so the skill list refreshes. A small session-start hook reminds Claude to run the skill first on every non-trivial task, and you can run it yourself with `/prompt-gate:prompt-gate`. To skip the gates, say `skip prompt check` (the hook still fires at each startup, resume, `/clear` and compact); `/plugin disable prompt-gate@prompt-gate` turns off the skill and the hook together.
 
-Prefer a plain skill without the plugin system? Copy the `skills/prompt-gate/` folder into `~/.claude/skills/`.
+Prefer a plain skill without the plugin system? Copy the `skills/prompt-gate/` folder into `~/.claude/skills/` (no session-start hook, so invoke it yourself).
 
 ## Usage
 
@@ -118,10 +118,12 @@ Prefer a plain skill without the plugin system? Copy the `skills/prompt-gate/` f
 | `go` / `edit 2: ...` / `cancel` | Confirm, change a numbered line, or drop the task |
 | `skip prompt check` / `just do it` | Bypass the confirm gates for the current task, or the session if you say so (real blockers still stop) |
 | `switch to Final-only` | PM stops pausing at milestones |
+| `pause` / `stop` (at a report or check-in) | Saves `sprint-state.md` and prints its path |
+| `continue the prompt-gate run from <path>` | Resumes a paused run at the open report or check-in |
 
 Skipped automatically: pure questions, one-line fixes, read-only reviews, built-in slash commands (e.g. `/compact`), delegated subagents, unattended runs (scheduled, /loop, headless; assumptions are logged), and input that is already a Finalized Prompt or task card (prevents the gate re-triggering inside delegated work). Running `/prompt-gate:prompt-gate` yourself always runs the gate, even for a question or read-only review. The skip conditions in `SKILL.md` are the single source of truth; this list is a summary.
 
-**Small vs large:** a small task (≤2 files, inline or one agent) gets a single combined confirm (brief + route) and runs inline, with no PM plan or milestones. Large tasks (≥3 files, ≥2 agents, or a new module) run the full three phases.
+**Small vs large:** a small task (≤2 files, inline or one agent) gets a single combined confirm (brief + route) and runs inline, with no PM plan or milestones. Large tasks (≥3 files, ≥2 agents, or a new module) run the full three phases, and a CLAUDE.md Architect/Plan trigger (new module, a feature or refactor spanning ≥3 files) forces Large.
 
 ## Suggested sources
 
